@@ -6,12 +6,25 @@ use Illuminate\Database\Eloquent\Model;
 
 class Reservation extends Model
 {
-    protected $fillable = ['user_id', 'station_id', 'start_time', 'duration', 'status'];
+    protected $fillable = [
+        'user_id',
+        'station_id',
+        'start_time',
+        'duration',
+        'status'
+    ];
 
-    public function user() {
+    protected $casts = [
+        'start_time' => 'datetime'
+    ];
+
+    public function user()
+    {
         return $this->belongsTo(User::class);
     }
-    public function station() {
+
+    public function station()
+    {
         return $this->belongsTo(Station::class);
     }
 }
