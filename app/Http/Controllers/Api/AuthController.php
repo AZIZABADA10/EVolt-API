@@ -9,14 +9,17 @@ use App\Models\User;
  use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Symfony\Component\HttpKernel\HttpCache\ResponseCacheStrategy;
 
 class AuthController extends Controller
 {
     public function register(RegisterRequest $request)
     {
+        $role = (User::count() === 0) ? 'admin' : 'user';
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
+            'role'=>$role,
             'password' => Hash::make($request->password)
         ]);
         $token = $user->createToken('api-token')->plainTextToken;
@@ -26,6 +29,14 @@ class AuthController extends Controller
             'user' => $user,
             'token' => $token
         ],201);
+    }
+
+    public function getAllUsers()
+    {
+        $users = User::all();
+        return response()->json([
+            $users
+        ],200); 
     }
 
 
