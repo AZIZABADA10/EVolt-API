@@ -32,7 +32,7 @@ class AuthController extends Controller
     public function login(LoginRequest $request){
         if(!Auth::attempt($request->only('email','password'))){
             return response()->json([
-                'message' => 'Invalid credentials'
+                'message' => 'les donné sont incorret !'
             ],401);
         }
         $user = Auth::user();
