@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\StationController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -15,4 +16,9 @@ Route::middleware('auth:sanctum')->group(function(){
     Route::get('/user',function(Request $request){
         return $request->user();
     });
+
+    Route::post('/stations', [StationController::class, 'store']);
+    Route::get('/stations', [StationController::class, 'index']);
+    Route::put('/stations/{id}', [StationController::class, 'update']);
+    Route::delete('/stations/{id}', [StationController::class, 'destroy']);
 });
