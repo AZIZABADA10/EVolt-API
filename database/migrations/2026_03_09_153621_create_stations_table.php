@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('zone_geographique');
             $table->string('connector_type');
             $table->float('puissance');
-            $table->enum('status',['disponible','non_disponible']);
+            $table->enum('status',['    ','non_disponible']);
             $table->timestamps();
         });
     }
