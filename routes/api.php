@@ -23,6 +23,10 @@ Route::middleware('auth:sanctum')->group(function(){
 
     Route::post('/stations', [StationController::class, 'store']);
     Route::get('/stations', [StationController::class, 'index']);
+    Route::get('/stations/search', [StationController::class, 'search']);
+    Route::get('/stations/{id}', [StationController::class, 'show']);  
+
+
     Route::put('/stations/{id}', [StationController::class, 'update']);
     Route::delete('/stations/{id}', [StationController::class, 'destroy']);
 
