@@ -55,7 +55,7 @@ class StationController extends Controller
         return response()->json([
             'message' =>'Borne Créée avec succès',
             'station' => $station
-        ],200);
+        ],201);
     }
 
     /**
