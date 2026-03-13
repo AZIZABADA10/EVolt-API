@@ -20,6 +20,6 @@ class Station extends Model
     }
     public function reservations()
     {
-        return $this->hasMay(Reservation::class);
+        return $this->hasMany(Reservation::class);   
     }
 }
