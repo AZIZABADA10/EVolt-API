@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EVolt API — Documentation</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e17;
+    --bg2: #111622;
+    --bg3: #161d2e;
+    --border: #1e2a42;
+    --accent: #00e5ff;
+    --accent2: #7c3aed;
+    --green: #10b981;
+    --orange: #f59e0b;
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #475569;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* Layout */
+  .layout { display: flex; min-height: 100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 260px;
+    min-height: 100vh;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+
+  .sidebar-logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+
+  .logo-bolt {
+    width: 28px;
+    height: 28px;
+    background: var(--accent);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #000;
+    font-size: 16px;
+  }
+
+  .logo-version {
+    display: block;
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--text3);
+    margin-top: 4px;
+    font-weight: 400;
+  }
+
+  .sidebar-section {
+    padding: 20px 16px 8px;
+  }
+
+  .sidebar-section-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text3);
+    padding: 0 8px;
+    margin-bottom: 6px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    color: var(--text2);
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+
+  .nav-item:hover { background: var(--bg3); color: var(--text); }
+  .nav-item.active { background: rgba(0,229,255,0.08); color: var(--accent); }
+
+  .method-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot-get    { background: var(--green); }
+  .dot-post   { background: var(--blue); }
+  .dot-put    { background: var(--orange); }
+  .dot-delete { background: var(--red); }
+
+  /* Main content */
+  .main { flex: 1; max-width: 900px; padding: 0 48px 80px; }
+
+  /* Hero */
+  .hero {
+    padding: 60px 0 48px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(0,229,255,0.07);
+    border: 1px solid rgba(0,229,255,0.2);
+    padding: 4px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+  }
+
+  .hero h1 {
+    font-size: 42px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+
+  .hero h1 span { color: var(--accent); }
+
+  .hero-desc {
+    color: var(--text2);
+    font-size: 16px;
+    max-width: 560px;
+    line-height: 1.8;
+    margin-bottom: 28px;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .meta-item code {
+    font-family: var(--mono);
+    color: var(--accent);
+    font-size: 12px;
+    background: rgba(0,229,255,0.07);
+    padding: 2px 8px;
+    border-radius: 3px;
+  }
+
+  /* Section */
+  .section {
+    margin-bottom: 56px;
+    scroll-margin-top: 24px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .icon-auth    { background: rgba(124,58,237,0.15); }
+  .icon-station { background: rgba(0,229,255,0.1); }
+  .icon-resa    { background: rgba(16,185,129,0.1); }
+  .icon-session { background: rgba(245,158,11,0.1); }
+  .icon-admin   { background: rgba(239,68,68,0.1); }
+
+  .section h2 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+
+  /* Endpoint card */
+  .endpoint {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .endpoint-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+  }
+
+  .endpoint-header:hover { background: var(--bg3); }
+
+  .method-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 4px;
+    min-width: 56px;
+    text-align: center;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-get    { background: rgba(16,185,129,0.12);  color: var(--green);  border: 1px solid rgba(16,185,129,0.25); }
+  .badge-post   { background: rgba(59,130,246,0.12);  color: var(--blue);   border: 1px solid rgba(59,130,246,0.25); }
+  .badge-put    { background: rgba(245,158,11,0.12);  color: var(--orange); border: 1px solid rgba(245,158,11,0.25); }
+  .badge-delete { background: rgba(239,68,68,0.12);   color: var(--red);    border: 1px solid rgba(239,68,68,0.25); }
+
+  .endpoint-path {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text);
+    flex: 1;
+  }
+
+  .endpoint-desc {
+    font-size: 12px;
+    color: var(--text3);
+  }
+
+  .auth-tag {
+    font-size: 10px;
+    font-family: var(--mono);
+    padding: 2px 7px;
+    border-radius: 3px;
+    border: 1px solid rgba(124,58,237,0.3);
+    color: #a78bfa;
+    background: rgba(124,58,237,0.07);
+    white-space: nowrap;
+  }
+
+  .admin-tag {
+    font-size: 10px;
+    font-family: var(--mono);
+    padding: 2px 7px;
+    border-radius: 3px;
+    border: 1px solid rgba(239,68,68,0.3);
+    color: #fca5a5;
+    background: rgba(239,68,68,0.07);
+    white-space: nowrap;
+  }
+
+  /* Endpoint body */
+  .endpoint-body {
+    display: none;
+    padding: 0 18px 18px;
+    border-top: 1px solid var(--border);
+  }
+
+  .endpoint-body.open { display: block; }
+
+  .body-desc {
+    color: var(--text2);
+    font-size: 14px;
+    padding: 14px 0 12px;
+    line-height: 1.7;
+  }
+
+  .params-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text3);
+    margin-bottom: 8px;
+    margin-top: 12px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+
+  th {
+    text-align: left;
+    padding: 8px 12px;
+    background: var(--bg3);
+    color: var(--text3);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  th:first-child { border-radius: 6px 0 0 6px; }
+  th:last-child  { border-radius: 0 6px 6px 0; }
+
+  td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text2);
+    vertical-align: top;
+  }
+
+  td code {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+    background: rgba(0,229,255,0.06);
+    padding: 1px 6px;
+    border-radius: 3px;
+  }
+
+  .required-badge {
+    font-size: 10px;
+    background: rgba(239,68,68,0.1);
+    color: #fca5a5;
+    border: 1px solid rgba(239,68,68,0.2);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-family: var(--mono);
+  }
+
+  .optional-badge {
+    font-size: 10px;
+    background: rgba(100,116,139,0.1);
+    color: var(--text3);
+    border: 1px solid rgba(100,116,139,0.2);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-family: var(--mono);
+  }
+
+  /* Code block */
+  .code-block {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 12px;
+  }
+
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .code-label {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--text3);
+    letter-spacing: 0.5px;
+  }
+
+  .copy-btn {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--text3);
+    background: none;
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .copy-btn:hover { color: var(--accent); border-color: rgba(0,229,255,0.3); }
+
+  pre {
+    padding: 16px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.8;
+    color: #cdd9e5;
+  }
+
+  .k  { color: #f97583; }  /* keyword */
+  .s  { color: #9ecbff; }  /* string */
+  .n  { color: #79b8ff; }  /* number/bool */
+  .c  { color: #6a737d; }  /* comment */
+  .p  { color: var(--accent); } /* property */
+
+  /* Response codes */
+  .responses { margin-top: 14px; }
+
+  .response-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .response-item:last-child { border-bottom: none; }
+
+  .status-code {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    min-width: 42px;
+    text-align: center;
+  }
+
+  .s200 { background: rgba(16,185,129,0.12); color: var(--green); }
+  .s201 { background: rgba(59,130,246,0.12); color: var(--blue); }
+  .s401 { background: rgba(245,158,11,0.12); color: var(--orange); }
+  .s403 { background: rgba(239,68,68,0.12);  color: var(--red); }
+  .s404 { background: rgba(239,68,68,0.12);  color: var(--red); }
+  .s422 { background: rgba(239,68,68,0.12);  color: var(--red); }
+
+  .response-desc { font-size: 13px; color: var(--text2); }
+
+  /* Info box */
+  .info-box {
+    background: rgba(0,229,255,0.04);
+    border: 1px solid rgba(0,229,255,0.15);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 24px;
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.7;
+  }
+
+  .info-box strong { color: var(--accent); }
+
+  .warn-box {
+    background: rgba(245,158,11,0.04);
+    border: 1px solid rgba(245,158,11,0.15);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 24px;
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.7;
+  }
+
+  .warn-box strong { color: var(--orange); }
+
+  /* Enum values */
+  .enum-list { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+  .enum-val {
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: 3px;
+    color: var(--text2);
+  }
+
+  /* Toggle arrow */
+  .toggle-arrow {
+    color: var(--text3);
+    font-size: 12px;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  .endpoint-header.open .toggle-arrow { transform: rotate(90deg); }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- Sidebar -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-badge">
+      <div class="logo-bolt">⚡</div>
+      EVolt API
+    </div>
+    <span class="logo-version">v1.0 · REST · Laravel Sanctum</span>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Général</div>
+    <a href="#intro"  class="nav-item active">Introduction</a>
+    <a href="#auth-section" class="nav-item">🔐 Authentification</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Endpoints</div>
+    <a href="#stations-section" class="nav-item">
+      <span class="method-dot dot-get"></span>Bornes
+    </a>
+    <a href="#resa-section" class="nav-item">
+      <span class="method-dot dot-post"></span>Réservations
+    </a>
+    <a href="#session-section" class="nav-item">
+      <span class="method-dot dot-get"></span>Sessions
+    </a>
+    <a href="#admin-section" class="nav-item">
+      <span class="method-dot dot-delete"></span>Admin
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Référence</div>
+    <a href="#statuts" class="nav-item">Statuts</a>
+    <a href="#errors"  class="nav-item">Erreurs</a>
+  </div>
+</nav>
+
+<!-- Main -->
+<main class="main">
+
+  <!-- Hero -->
+  <div class="hero" id="intro">
+    <div class="hero-tag">REST API · JSON</div>
+    <h1>EVolt <span>API</span><br>Documentation</h1>
+    <p class="hero-desc">
+      API de gestion des bornes de recharge pour véhicules électriques.
+      Recherchez des bornes, gérez vos réservations et suivez vos sessions de recharge.
+    </p>
+    <div class="hero-meta">
+      <div class="meta-item">Base URL <code>http://localhost:8000/api</code></div>
+      <div class="meta-item">Format <code>application/json</code></div>
+      <div class="meta-item">Auth <code>Bearer Token</code></div>
+    </div>
+  </div>
+
+  <!-- AUTH -->
+  <div class="section" id="auth-section">
+    <div class="section-header">
+      <div class="section-icon icon-auth">🔐</div>
+      <h2>Authentification</h2>
+    </div>
+
+    <div class="info-box">
+      <strong>Laravel Sanctum</strong> — Après connexion, incluez le token dans chaque requête protégée :<br>
+      <code style="font-family:var(--mono);font-size:12px;color:var(--accent);">Authorization: Bearer {votre_token}</code>
+    </div>
+
+    <!-- Register -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge badge-post">POST</span>
+        <span class="endpoint-path">/register</span>
+        <span class="endpoint-desc">Créer un compte</span>
+        <span class="toggle-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="body-desc">Crée un nouveau compte utilisateur et retourne un token d'accès.</div>
+        <div class="params-title">Corps de la requête</div>
+        <table>
+          <tr><th>Champ</th><th>Type</th><th>Requis</th><th>Description</th></tr>
+          <tr><td><code>name</code></td><td>string</td><td><span class="required-badge">requis</span></td><td>Nom complet</td></tr>
+          <tr><td><code>email</code></td><td>string</td><td><span class="required-badge">requis</span></td><td>Adresse email unique</td></tr>
+          <tr><td><code>password</code></td><td>string</td><td><span class="required-badge">requis</span></td><td>Mot de passe (min. 8 caractères)</td></tr>
+        </table>
+        <div class="params-title">Exemple de requête</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">JSON</span><button class="copy-btn" onclick="copyCode(this)">copier</button></div>
+          <pre>{
+  <span class="p">"name"</span>: <span class="s">"Yassine El Amrani"</span>,
+  <span class="p">"email"</span>: <span class="s">"yassine@example.com"</span>,
+  <span class="p">"password"</span>: <span class="s">"motdepasse123"</span>
+}</pre>
+        </div>
+        <div class="params-title">Réponses</div>
+        <div class="responses">
+          <div class="response-item"><span class="status-code s201">201</span><span class="response-desc">Compte créé — retourne <code>{ token, user }</code></span></div>
+          <div class="response-item"><span class="status-code s422">422</span><span class="response-desc">Données invalides ou email déjà utilisé</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Login -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge badge-post">POST</span>
+        <span class="endpoint-path">/login</span>
+        <span class="endpoint-desc">Se connecter</span>
+        <span class="toggle-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="body-desc">Authentifie un utilisateur et retourne un Bearer token à utiliser dans les requêtes suivantes.</div>
+        <div class="params-title">Corps de la requête</div>
+        <table>
+          <tr><th>Champ</th><th>Type</th><th>Requis</th><th>Description</th></tr>
+          <tr><td><code>email</code></td><td>string</td><td><span class="required-badge">requis</span></td><td>Email du compte</td></tr>
+          <tr><td><code>password</code></td><td>string</td><td><span class="required-badge">requis</span></td><td>Mot de passe</td></tr>
+        </table>
+        <div class="params-title">Exemple de réponse (200)</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">JSON</span><button class="copy-btn" onclick="copyCode(this)">copier</button></div>
+          <pre>{
+  <span class="p">"token"</span>: <span class="s">"1|abc123xyz..."</span>,
+  <span class="p">"user"</span>: {
+    <span class="p">"id"</span>: <span class="n">1</span>,
+    <span class="p">"name"</span>: <span class="s">"Yassine El Amrani"</span>,
+    <span class="p">"email"</span>: <span class="s">"yassine@example.com"</span>,
+    <span class="p">"role"</span>: <span class="s">"user"</span>
+  }
+}</pre>
+        </div>
+        <div class="params-title">Réponses</div>
+        <div class="responses">
+          <div class="response-item"><span class="status-code s200">200</span><span class="response-desc">Connecté — retourne <code>{ token, user }</code></span></div>
+          <div class="response-item"><span class="status-code s401">401</span><span class="response-desc">Identifiants incorrects</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Logout -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge badge-post">POST</span>
+        <span class="endpoint-path">/logout</span>
+        <span class="endpoint-desc">Se déconnecter</span>
+        <span class="auth-tag">🔒 auth</span>
+        <span class="toggle-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="body-desc">Révoque le token actuel. Aucun corps requis.</div>
+        <div class="params-title">Réponses</div>
+        <div class="responses">
+          <div class="response-item"><span class="status-code s200">200</span><span class="response-desc"><code>{ message: "Déconnecté avec succès" }</code></span></div>
+          <div class="response-item"><span class="status-code s401">401</span><span class="response-desc">Token manquant ou invalide</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Get user -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge badge-get">GET</span>
+        <span class="endpoint-path">/user</span>
+        <span class="endpoint-desc">Profil de l'utilisateur connecté</span>
+        <span class="auth-tag">🔒 auth</span>
+        <span class="toggle-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="body-desc">Retourne les informations de l'utilisateur authentifié.</div>
+        <div class="params-title">Réponses</div>
+        <div class="responses">
+          <div class="response-item"><span class="status-code s200">200</span><span class="response-desc">Objet utilisateur complet</span></div>
+          <div class="response-item"><span class="status-code s401">401</span><span class="response-desc">Non authentifié</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATIONS -->
+  <div class="section" id="stations-section">
+    <div class="section-header">
+      <div class="section-icon icon-station">⚡</div>
+      <h2>Bornes de recharge</h2>
+    </div>
+
+    <!-- Index -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge badge-get">GET</span>
+        <span class="endpoint-path">/stations</span>
+        <span class="endpoint-desc">Lister toutes les bornes</span>
+        <span class="auth-tag">🔒 auth</span>
+        <span class="toggle-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="body-desc">Retourne la liste complète de toutes les bornes enregistrées dans le système.</div>
+        <div class="params-title">Exemple de réponse (200)</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">JSON</span><button class="copy-btn" onclick="copyCode(this)">copier</button></div>
+          <pre>[
+  {
+    <span class="p">"id"</span>: <span class="n">1</span>,
+    <span class="p">"name"</span>: <span class="s">"Borne Casablanca Centre"</span>,
+    <span class="p">"zone_geographique"</span>: <span class="s">"Casablanca"</span>,
+    <span class="p">"connector_type"</span>: <span class="s">"Type 2"</span>,
+    <span class="p">"puissance"</span>: <span class="n">22.5</span>,
+    <span class="p">"status"</span>: <span class="s">"disponible"</span>
+  }
+]</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge badge-get">GET</span>
+        <span class="endpoint-path">/stations/search</span>
+        <span class="endpoint-desc">Rechercher des bornes</span>
+        <span class="auth-tag">🔒 auth</span>
+        <span class="toggle-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="body-desc">Filtre les bornes selon plusieurs critères passés en query string. Tous les paramètres sont optionnels et combinables.</div>
+        <div class="params-title">Paramètres de recherche (query string)</div>
+        <table>
+          <tr><th>Paramètre</th><th>Type</th><th>Description</th></tr>
+          <tr><td><code>zone</code></td><td>string</td><td>Zone géographique (recherche partielle)</td></tr>
+          <tr><td><code>connector_type</code></td><td>string</td><td>Type de connecteur exact (ex: <code>Type 2</code>, <code>CCS</code>, <code>CHAdeMO</code>)</td></tr>
+          <tr><td><code>puissance</code></td><td>number</td><td>Puissance minimale en kW</td></tr>
+          <tr><td><code>status</code></td><td>string</td><td>Statut : <code>disponible</code> ou <code>non_disponible</code></td></tr>
+        </table>
+        <div class="params-title">Exemple</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">URL</span><button class="copy-btn" onclick="copyCode(this)">copier</button></div>
+          <pre>GET /api/stations/search?zone=Casablanca&status=disponible&puissance=22</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Show -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge badge-get">GET</span>
+        <span class="endpoint-path">/stations/{id}</span>
+        <span class="endpoint-desc">Détail d'une borne</span>
+        <span class="auth-tag">🔒 auth</span>
+        <span class="toggle-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="body-desc">Retourne les détails complets d'une borne par son identifiant.</div>
+        <div class="params-title">Réponses</div>
+        <div class="responses">
+          <div class="response-item"><span class="status-code s200">200</span><span class="response-desc">Objet station</span></div>
+          <div class="response-item"><span class="status-code s404">404</span><span class="response-desc">Borne introuvable</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESERVATIONS -->
+  <div class="section" id="resa-section">
+    <div class="section-header">
+      <div class="section-icon icon-resa">📅</div>
+      <h2>Réservations</h2>
+    </div>
+
+    <div class="info-box">
+      <strong>Conflits de créneaux</strong> — Le système vérifie automatiquement les chevauchements. Une réservation est refusée si un autre créneau actif existe sur la même borne aux mêmes horaires.
+    </div>
+
+    <!-- Index -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge badge-get">GET</span>
+        <span class="endpoint-path">/reservations</span>
+        <span class="endpoint-desc">Mes réservations</span>
+        <span class="auth-tag">🔒 auth</span>
+        <span class="toggle-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="body-desc">Retourne toutes les réservations de l'utilisateur connecté, triées par date décroissante. Inclut les détails de la borne associée.</div>
+        <div class="params-title">Exemple de réponse (200)</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">JSON</span><button class="copy-btn" onclick="copyCode(this)">copier</button></div>
+          <pre>[
+  {
+    <span class="p">"id"</span>: <span class="n">12</span>,
+    <span class="p">"user_id"</span>: <span class="n">3</span>,
+    <span class="p">"station_id"</span>: <span class="n">1</span>,
+    <span class="p">"start_time"</span>: <span class="s">"2025-07-15T09:00:00"</span>,
+    <span class="p">"end_time"</span>: <span class="s">"2025-07-15T10:30:00"</span>,
+    <span class="p">"duration"</span>: <span class="n">90</span>,
+    <span class="p">"status"</span>: <span class="s">"en_attente"</span>,
+    <span class="p">"station"</span>: { <span class="p">"id"</span>: <span class="n">1</span>, <span class="p">"name"</span>: <span class="s">"Borne Centre"</span>, <span class="p">"...</span> }
+  }
+]</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Store -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge badge-post">POST</span>
+        <span class="endpoint-path">/reservations</span>
+        <span class="endpoint-desc">Créer une réservation</span>
+        <span class="auth-tag">🔒 auth</span>
+        <span class="toggle-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="body-desc">Crée une nouvelle réservation pour une borne. Le <code>end_time</code> est calculé automatiquement : <code>start_time + duration</code>.</div>
+        <div class="params-title">Corps de la requête</div>
+        <table>
+          <tr><th>Champ</th><th>Type</th><th>Requis</th><th>Description</th></tr>
+          <tr><td><code>station_id</code></td><td>integer</td><td><span class="required-badge">requis</span></td><td>ID de la borne</td></tr>
+          <tr><td><code>start_time</code></td><td>datetime</td><td><span class="required-badge">requis</span></td><td>Début du créneau (doit être dans le futur)</td></tr>
+          <tr><td><code>duration</code></td><td>integer</td><td><span class="required-badge">requis</span></td><td>Durée en minutes (1 – 480)</td></tr>
+        </table>
+        <div class="params-title">Exemple de requête</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">JSON</span><button class="copy-btn" onclick="copyCode(this)">copier</button></div>
+          <pre>{
+  <span class="p">"station_id"</span>: <span class="n">1</span>,
+  <span class="p">"start_time"</span>: <span class="s">"2025-07-15 09:00:00"</span>,
+  <span class="p">"duration"</span>: <span class="n">90</span>
+}</pre>
+        </div>
+        <div class="params-title">Réponses</div>
+        <div class="responses">
+          <div class="response-item"><span class="status-code s201">201</span><span class="response-desc">Réservation créée avec succès</span></div>
+          <div class="response-item"><span class="status-code s422">422</span><span class="response-desc">Créneau déjà réservé ou borne non disponible</span></div>
+          <div class="response-item"><span class="status-code s401">401</span><span class="response-desc">Non authentifié</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Update -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge badge-put">PUT</span>
+        <span class="endpoint-path">/reservations/{id}</span>
+        <span class="endpoint-desc">Modifier une réservation</span>
+        <span class="auth-tag">🔒 auth</span>
+        <span class="toggle-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="body-desc">Modifie l'heure de début ou la durée d'une réservation. Uniquement possible si le statut est <code>en_attente</code>.</div>
+        <div class="params-title">Corps de la requête (champs optionnels)</div>
+        <table>
+          <tr><th>Champ</th><th>Type</th><th>Requis</th><th>Description</th></tr>
+          <tr><td><code>start_time</code></td><td>datetime</td><td><span class="optional-badge">optionnel</span></td><td>Nouveau créneau de début</td></tr>
+          <tr><td><code>duration</code></td><td>integer</td><td><span class="optional-badge">optionnel</span></td><td>Nouvelle durée en minutes</td></tr>
+        </table>
+        <div class="params-title">Réponses</div>
+        <div class="responses">
+          <div class="response-item"><span class="status-code s200">200</span><span class="response-desc">Réservation mise à jour</span></div>
+          <div class="response-item"><span class="status-code s422">422</span><span class="response-desc">Statut ≠ en_attente ou créneau conflictuel</span></div>
+          <div class="response-item"><span class="status-code s404">404</span><span class="response-desc">Réservation introuvable</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Destroy -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge badge-delete">DEL</span>
+        <span class="endpoint-path">/reservations/{id}</span>
+        <span class="endpoint-desc">Annuler une réservation</span>
+        <span class="auth-tag">🔒 auth</span>
+        <span class="toggle-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="body-desc">Annule une réservation (passe le statut à <code>annuler</code>) et libère la borne. Impossible si la réservation est déjà <code>terminée</code>.</div>
+        <div class="params-title">Réponses</div>
+        <div class="responses">
+          <div class="response-item"><span class="status-code s200">200</span><span class="response-desc">Réservation annulée avec succès</span></div>
+          <div class="response-item"><span class="status-code s422">422</span><span class="response-desc">Impossible d'annuler une réservation terminée</span></div>
+          <div class="response-item"><span class="status-code s404">404</span><span class="response-desc">Réservation introuvable</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SESSIONS -->
+  <div class="section" id="session-section">
+    <div class="section-header">
+      <div class="section-icon icon-session">📊</div>
+      <h2>Sessions de recharge</h2>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge badge-get">GET</span>
+        <span class="endpoint-path">/sessions</span>
+        <span class="endpoint-desc">Historique des sessions</span>
+        <span class="auth-tag">🔒 auth</span>
+        <span class="toggle-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="body-desc">Retourne toutes les sessions de recharge de l'utilisateur connecté (passées et en cours), avec les détails de la borne et de la réservation associées.</div>
+        <div class="params-title">Exemple de réponse (200)</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">JSON</span><button class="copy-btn" onclick="copyCode(this)">copier</button></div>
+          <pre>[
+  {
+    <span class="p">"id"</span>: <span class="n">5</span>,
+    <span class="p">"reservation_id"</span>: <span class="n">12</span>,
+    <span class="p">"user_id"</span>: <span class="n">3</span>,
+    <span class="p">"station_id"</span>: <span class="n">1</span>,
+    <span class="p">"started_at"</span>: <span class="s">"2025-07-15T09:03:00"</span>,
+    <span class="p">"ended_at"</span>: <span class="s">"2025-07-15T10:31:00"</span>,
+    <span class="p">"energie_consommee"</span>: <span class="n">33.75</span>,
+    <span class="p">"status"</span>: <span class="s">"terminee"</span>,
+    <span class="p">"station"</span>: { <span class="p">"..."</span> },
+    <span class="p">"reservation"</span>: { <span class="p">"..."</span> }
+  }
+]</pre>
+        </div>
+        <div class="params-title">Champs notables</div>
+        <table>
+          <tr><th>Champ</th><th>Description</th></tr>
+          <tr><td><code>energie_consommee</code></td><td>kWh consommés (durée réelle × puissance de la borne)</td></tr>
+          <tr><td><code>status</code></td><td><code>en_cours</code> / <code>terminee</code> / <code>interrompue</code></td></tr>
+          <tr><td><code>ended_at</code></td><td><code>null</code> si la session est toujours en cours</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div class="section" id="admin-section">
+    <div class="section-header">
+      <div class="section-icon icon-admin">🛡️</div>
+      <h2>Administration</h2>
+    </div>
+
+    <div class="warn-box">
+      <strong>Accès restreint</strong> — Tous les endpoints de cette section nécessitent un compte avec le rôle <code>admin</code>. Un utilisateur standard reçoit une erreur <strong>403</strong>.
+    </div>
+
+    <!-- Users -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge badge-get">GET</span>
+        <span class="endpoint-path">/users</span>
+        <span class="endpoint-desc">Liste des utilisateurs</span>
+        <span class="admin-tag">🛡️ admin</span>
+        <span class="toggle-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="body-desc">Retourne tous les comptes utilisateurs enregistrés dans le système.</div>
+        <div class="params-title">Réponses</div>
+        <div class="responses">
+          <div class="response-item"><span class="status-code s200">200</span><span class="response-desc">Tableau d'utilisateurs</span></div>
+          <div class="response-item"><span class="status-code s403">403</span><span class="response-desc">Accès refusé — rôle admin requis</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Create station -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge badge-post">POST</span>
+        <span class="endpoint-path">/stations</span>
+        <span class="endpoint-desc">Créer une borne</span>
+        <span class="admin-tag">🛡️ admin</span>
+        <span class="toggle-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="params-title">Corps de la requête</div>
+        <table>
+          <tr><th>Champ</th><th>Type</th><th>Requis</th><th>Description</th></tr>
+          <tr><td><code>name</code></td><td>string</td><td><span class="required-badge">requis</span></td><td>Nom de la borne</td></tr>
+          <tr><td><code>zone_geographique</code></td><td>string</td><td><span class="required-badge">requis</span></td><td>Ville / quartier</td></tr>
+          <tr><td><code>connector_type</code></td><td>string</td><td><span class="required-badge">requis</span></td><td>Type de connecteur</td></tr>
+          <tr><td><code>puissance</code></td><td>float</td><td><span class="required-badge">requis</span></td><td>Puissance en kW</td></tr>
+          <tr><td><code>status</code></td><td>enum</td><td><span class="required-badge">requis</span></td><td><code>disponible</code> ou <code>non_disponible</code></td></tr>
+        </table>
+        <div class="params-title">Exemple de requête</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">JSON</span><button class="copy-btn" onclick="copyCode(this)">copier</button></div>
+          <pre>{
+  <span class="p">"name"</span>: <span class="s">"Borne Mall Anfa"</span>,
+  <span class="p">"zone_geographique"</span>: <span class="s">"Casablanca"</span>,
+  <span class="p">"connector_type"</span>: <span class="s">"CCS"</span>,
+  <span class="p">"puissance"</span>: <span class="n">50</span>,
+  <span class="p">"status"</span>: <span class="s">"disponible"</span>
+}</pre>
+        </div>
+        <div class="params-title">Réponses</div>
+        <div class="responses">
+          <div class="response-item"><span class="status-code s201">201</span><span class="response-desc">Borne créée avec succès</span></div>
+          <div class="response-item"><span class="status-code s422">422</span><span class="response-desc">Données invalides</span></div>
+          <div class="response-item"><span class="status-code s403">403</span><span class="response-desc">Accès refusé</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Update station -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge badge-put">PUT</span>
+        <span class="endpoint-path">/stations/{id}</span>
+        <span class="endpoint-desc">Modifier une borne</span>
+        <span class="admin-tag">🛡️ admin</span>
+        <span class="toggle-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="body-desc">Met à jour les informations d'une borne existante. Accepte les mêmes champs que la création.</div>
+        <div class="params-title">Réponses</div>
+        <div class="responses">
+          <div class="response-item"><span class="status-code s200">200</span><span class="response-desc">Borne mise à jour</span></div>
+          <div class="response-item"><span class="status-code s404">404</span><span class="response-desc">Borne introuvable</span></div>
+          <div class="response-item"><span class="status-code s403">403</span><span class="response-desc">Accès refusé</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete station -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge badge-delete">DEL</span>
+        <span class="endpoint-path">/stations/{id}</span>
+        <span class="endpoint-desc">Supprimer une borne</span>
+        <span class="admin-tag">🛡️ admin</span>
+        <span class="toggle-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="body-desc">Supprime définitivement une borne. Les réservations liées sont également supprimées (cascade).</div>
+        <div class="params-title">Réponses</div>
+        <div class="responses">
+          <div class="response-item"><span class="status-code s200">200</span><span class="response-desc">Borne supprimée</span></div>
+          <div class="response-item"><span class="status-code s404">404</span><span class="response-desc">Borne introuvable</span></div>
+          <div class="response-item"><span class="status-code s403">403</span><span class="response-desc">Accès refusé</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Approve -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge badge-put">PUT</span>
+        <span class="endpoint-path">/reservations/{id}/approve</span>
+        <span class="endpoint-desc">Gérer le statut d'une réservation</span>
+        <span class="admin-tag">🛡️ admin</span>
+        <span class="toggle-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="body-desc">Permet à l'admin de changer le statut d'une réservation. Passer à <code>en_cours</code> crée automatiquement une session de recharge. Passer à <code>terminer</code> ou <code>annuler</code> clôture la session et libère la borne.</div>
+        <div class="params-title">Corps de la requête</div>
+        <table>
+          <tr><th>Champ</th><th>Type</th><th>Requis</th><th>Description</th></tr>
+          <tr><td><code>status</code></td><td>enum</td><td><span class="required-badge">requis</span></td><td>
+            <div class="enum-list">
+              <span class="enum-val">en_cours</span>
+              <span class="enum-val">annuler</span>
+              <span class="enum-val">terminer</span>
+            </div>
+          </td></tr>
+        </table>
+        <div class="params-title">Comportement automatique</div>
+        <table>
+          <tr><th>Statut</th><th>Effet</th></tr>
+          <tr><td><code>en_cours</code></td><td>Crée une SessionRecharge avec <code>started_at = now()</code></td></tr>
+          <tr><td><code>terminer</code></td><td>Clôture la session, calcule <code>energie_consommee</code>, libère la borne</td></tr>
+          <tr><td><code>annuler</code></td><td>Interrompt la session, libère la borne</td></tr>
+        </table>
+        <div class="params-title">Réponses</div>
+        <div class="responses">
+          <div class="response-item"><span class="status-code s200">200</span><span class="response-desc">Statut mis à jour</span></div>
+          <div class="response-item"><span class="status-code s422">422</span><span class="response-desc">Réservation déjà terminée</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge badge-get">GET</span>
+        <span class="endpoint-path">/admin/stats</span>
+        <span class="endpoint-desc">Statistiques globales</span>
+        <span class="admin-tag">🛡️ admin</span>
+        <span class="toggle-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="body-desc">Retourne un tableau de bord avec les indicateurs clés du système.</div>
+        <div class="params-title">Exemple de réponse (200)</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">JSON</span><button class="copy-btn" onclick="copyCode(this)">copier</button></div>
+          <pre>{
+  <span class="p">"total_stations"</span>: <span class="n">12</span>,
+  <span class="p">"disponibles"</span>: <span class="n">8</span>,
+  <span class="p">"occupees"</span>: <span class="n">4</span>,
+  <span class="p">"taux_occupation_pct"</span>: <span class="n">33.33</span>,
+  <span class="p">"reservations_par_statut"</span>: [
+    { <span class="p">"status"</span>: <span class="s">"en_attente"</span>, <span class="p">"total"</span>: <span class="n">5</span> },
+    { <span class="p">"status"</span>: <span class="s">"terminer"</span>, <span class="p">"total"</span>: <span class="n">42</span> }
+  ],
+  <span class="p">"energie_deliveree_kwh"</span>: <span class="n">1847.50</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATUTS -->
+  <div class="section" id="statuts">
+    <div class="section-header">
+      <div class="section-icon icon-session">🔄</div>
+      <h2>Référence des statuts</h2>
+    </div>
+
+    <div class="params-title" style="margin-bottom:10px">Réservations</div>
+    <table>
+      <tr><th>Statut</th><th>Description</th><th>Transitions possibles</th></tr>
+      <tr><td><code>en_attente</code></td><td>Créée, en attente de confirmation admin</td><td>→ <code>en_cours</code>, <code>annuler</code></td></tr>
+      <tr><td><code>en_cours</code></td><td>Charge en cours, session active</td><td>→ <code>terminer</code>, <code>annuler</code></td></tr>
+      <tr><td><code>terminer</code></td><td>Charge terminée normalement</td><td>État final</td></tr>
+      <tr><td><code>annuler</code></td><td>Annulée par l'utilisateur ou l'admin</td><td>État final</td></tr>
+    </table>
+
+    <div class="params-title" style="margin-bottom:10px;margin-top:20px">Sessions de recharge</div>
+    <table>
+      <tr><th>Statut</th><th>Description</th></tr>
+      <tr><td><code>en_cours</code></td><td>Session active, le véhicule est en charge</td></tr>
+      <tr><td><code>terminee</code></td><td>Session clôturée normalement par l'admin</td></tr>
+      <tr><td><code>interrompue</code></td><td>Session arrêtée suite à une annulation</td></tr>
+    </table>
+  </div>
+
+  <!-- ERRORS -->
+  <div class="section" id="errors">
+    <div class="section-header">
+      <div class="section-icon icon-admin">⚠️</div>
+      <h2>Codes d'erreur</h2>
+    </div>
+    <table>
+      <tr><th>Code</th><th>Signification</th><th>Solution courante</th></tr>
+      <tr><td><span class="status-code s200" style="display:inline">401</span></td><td>Non authentifié</td><td>Inclure <code>Authorization: Bearer {token}</code></td></tr>
+      <tr><td><span class="status-code s403" style="display:inline">403</span></td><td>Accès refusé</td><td>Utiliser un compte avec le rôle <code>admin</code></td></tr>
+      <tr><td><span class="status-code s404" style="display:inline">404</span></td><td>Ressource introuvable</td><td>Vérifier l'ID passé dans l'URL</td></tr>
+      <tr><td><span class="status-code s422" style="display:inline">422</span></td><td>Données invalides / règle métier</td><td>Lire le champ <code>message</code> dans la réponse</td></tr>
+    </table>
+  </div>
+
+</main>
+</div>
+
+<script>
+function toggle(header) {
+  const body = header.nextElementSibling;
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  header.classList.toggle('open', !isOpen);
+}
+
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    btn.textContent = '✓ copié';
+    setTimeout(() => btn.textContent = 'copier', 1800);
+  });
+}
+
+// Smooth scroll for sidebar links
+document.querySelectorAll('.nav-item').forEach(a => {
+  a.addEventListener('click', function(e) {
+    document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
