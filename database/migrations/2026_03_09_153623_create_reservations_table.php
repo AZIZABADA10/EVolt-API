@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('station_id')->constrained()->cascadeOnDelete();
             $table->dateTime('start_time');
+            $table->dateTime('end_time')->nullable();
             $table->integer('duration');  
             $table->enum('status', ['en_attente', 'annuler', 'en_cours', 'terminer'])
                 ->default('en_attente');
