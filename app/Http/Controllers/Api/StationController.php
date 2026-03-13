@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StationRequest;
+use App\Models\Reservation;
 use App\Models\Station;
-use finfo;
 use Illuminate\Http\Request;
 
 class StationController extends Controller
@@ -37,7 +37,7 @@ class StationController extends Controller
         }
 
         if ($request->has('status')) {
-            $query->where('status','disponible');
+            $query->where('status',$request->status);
         }
          
         $stations = $query->get();
@@ -109,5 +109,33 @@ class StationController extends Controller
         return response()->json([
             'message'=>'borne a été suppremer avec success'
         ],200);
+    }
+
+    public function stats()
+    {
+        $totalStations = Station::count();
+        $disponibles   = Station::where('status', 'disponible')->count();
+        $occupees      = Station::where('status', 'non_disponible')->count();
+        $tauxOccupation = $totalStations > 0
+            ? round(($occupees / $totalStations) * 100, 2)
+            : 0;
+
+        $reservationsParStatut = Reservation::selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->get();
+
+         $energieDeliveree = Reservation::where('status', 'terminer')
+            ->join('stations', 'reservations.station_id', '=', 'stations.id')
+            ->selectRaw('SUM(stations.puissance * reservations.duration / 60) as total_kwh')
+            ->value('total_kwh');
+
+        return response()->json([
+            'total_stations' => $totalStations,
+            'disponibles' => $disponibles,
+            'occupees' => $occupees,
+            'taux_occupation_pct'    => $tauxOccupation,
+            'reservations_par_statut'=> $reservationsParStatut,
+            'energie_deliveree_kwh'  => round($energieDeliveree ?? 0, 2),
+        ]);
     }
 }
